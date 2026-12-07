@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mirrora · จับคู่ด้วยรหัสแล้วสะท้อนหน้าจอ</title>
+<style>
+:root{--bg:#0c1020;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.12);--tx:#eef1fb;--mut:#9aa3c2;--a:#7c9cff;--b:#b388ff;--ok:#5be3b0;--err:#ff7d8d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root{--bg:#f1f3fb;--card:rgba(255,255,255,.72);--line:rgba(30,40,90,.12);--tx:#1c2140;--mut:#59618a}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font-family:"Noto Sans Thai","Sarabun",system-ui,-apple-system,sans-serif;overflow-x:hidden}
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.aurora i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(90px);opacity:.35;animation:float 18s ease-in-out infinite alternate}
+.aurora i:nth-child(1){background:var(--a);top:-20vmax;left:-10vmax}
+.aurora i:nth-child(2){background:var(--b);bottom:-25vmax;right:-15vmax;animation-delay:-6s}
+@keyframes float{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+header{text-align:center;animation:rise .8s both}
+.logo{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,var(--a),var(--b));font-size:30px;box-shadow:0 12px 40px -8px var(--a);animation:pulse 3.5s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+h1{margin:14px 0 4px;font-size:clamp(26px,5vw,38px);background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:0;color:var(--mut)}
+.badge{display:inline-block;margin-top:12px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--ok);background:var(--card)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:26px auto 18px;max-width:420px;padding:4px;border-radius:16px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(14px)}
+.seg b{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:12px;background:linear-gradient(135deg,var(--a),var(--b));transition:transform .45s cubic-bezier(.5,1.4,.5,1)}
+.seg[data-m="send"] b{transform:translateX(100%)}
+.seg button{position:relative;z-index:1;border:0;background:none;color:var(--tx);font:inherit;font-weight:600;padding:11px;cursor:pointer}
+.seg button.on{color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 22px;backdrop-filter:blur(18px);box-shadow:0 20px 60px -30px #000;text-align:center}
+.panel{display:none}.panel.show{display:block;animation:rise .5s both}
+h2{margin:0 0 6px;font-size:19px}.sub{margin:0 0 18px;color:var(--mut);font-size:14px;line-height:1.6}
+.code{display:flex;justify-content:center;gap:9px;margin:10px 0 6px}
+.code span{width:clamp(40px,11vw,58px);height:clamp(54px,14vw,76px);display:grid;place-items:center;border-radius:16px;font-size:clamp(26px,7vw,40px);font-weight:700;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.18);border:1px solid var(--line);animation:flip .6s both}
+.code span:nth-child(2){animation-delay:.06s}.code span:nth-child(3){animation-delay:.12s}.code span:nth-child(4){animation-delay:.18s}.code span:nth-child(5){animation-delay:.24s}.code span:nth-child(6){animation-delay:.3s}
+@keyframes flip{from{opacity:0;transform:rotateX(90deg) translateY(10px)}}
+.bar{height:4px;max-width:340px;margin:14px auto 0;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--a),var(--b));transform-origin:left}
+.wait{margin-top:14px;color:var(--mut);font-size:14px}
+.wait:before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:var(--a);animation:ping 1.4s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 var(--a)}100%{box-shadow:0 0 0 12px transparent}}
+input#in{width:100%;max-width:340px;text-align:center;letter-spacing:.35em;font:700 34px ui-monospace,Menlo,monospace;padding:14px 10px 14px 20px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--tx);transition:border-color .25s,box-shadow .25s}
+input#in:focus{outline:0;border-color:var(--a);box-shadow:0 0 0 4px rgba(124,156,255,.22)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.btn{position:relative;overflow:hidden;border:0;border-radius:14px;padding:13px 22px;font:inherit;font-weight:600;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 10px 26px -10px var(--a);transition:transform .2s,box-shadow .2s,opacity .2s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--card);color:var(--tx);border:1px solid var(--line);box-shadow:none}
+.btn.bad{background:linear-gradient(135deg,#ff7d8d,#ff9f6b)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rp .6s ease-out;pointer-events:none}
+@keyframes rp{to{transform:scale(4);opacity:0}}
+.status{margin-top:16px;padding:10px 14px;border-radius:12px;font-size:14px;background:rgba(124,156,255,.12);color:var(--mut);display:none}
+.status.show{display:block;animation:rise .4s both}.status.err{color:var(--err);background:rgba(255,125,141,.12)}.status.ok{color:var(--ok);background:rgba(91,227,176,.12)}
+.stage{display:none;margin-top:20px;position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:4/3;box-shadow:0 30px 80px -30px var(--a)}
+.stage.live{display:block;animation:pop .7s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.92)}}
+video{width:100%;height:100%;object-fit:contain}
+.hud{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px}
+.chip,.hud button{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:99px;font:inherit;font-size:13px;color:#fff;border:0;background:rgba(10,14,30,.6);backdrop-filter:blur(10px)}
+.hud button{cursor:pointer}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+.modal{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(5,8,20,.6);backdrop-filter:blur(8px);padding:20px}
+.modal.show{display:grid;animation:fade .3s both}
+.modal .box{max-width:380px;width:100%;padding:26px;border-radius:24px;background:var(--bg);border:1px solid var(--line);text-align:center;animation:pop .5s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes fade{from{opacity:0}}
+.big{font-size:44px;margin-bottom:6px}
+footer{text-align:center;margin-top:26px;font-size:13px;color:var(--mut);line-height:1.6}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i></div>
+<main>
+<header>
+  <div class="logo">📲</div>
+  <h1>Mirrora</h1>
+  <p>จับคู่ด้วยรหัส 6 หลักบนหน้าจอ แล้วสะท้อนภาพ iPad เข้าคอม</p>
+  <span class="badge">🔒 เข้ารหัสปลายทาง · ต้องกดอนุญาตบนคอมทุกครั้ง</span>
+</header>
+
+<div class="seg" id="seg" data-m="recv"><b></b>
+  <button class="on" data-m="recv">💻 คอมพิวเตอร์</button>
+  <button data-m="send">📱 iPad</button>
+</div>
+
+<div class="card">
+  <section class="panel show" id="p-recv">
+    <h2>รหัสจับคู่ของเครื่องนี้</h2>
+    <p class="sub">เปิดหน้านี้บน iPad เลือกแท็บ “iPad” แล้วกรอกรหัสด้านล่าง</p>
+    <div class="code" id="code"></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="wait" id="wait">กำลังรอ iPad…</div>
+    <div class="row"><button class="btn ghost" id="renew">↻ สร้างรหัสใหม่</button></div>
+  </section>
+
+  <section class="panel" id="p-send">
+    <h2>กรอกรหัสที่เห็นบนหน้าจอคอม</h2>
+    <p class="sub">จากนั้นกดแชร์ แล้วรออนุญาตบนคอม</p>
+    <input id="in" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="••••••" autocomplete="off">
+    <div class="row">
+      <button class="btn" id="st">▶ สะท้อนหน้าจอ</button>
+      <button class="btn ghost" id="cam">ใช้กล้องแทน</button>
+    </div>
+    <p class="sub" id="sup" style="margin-top:14px"></p>
+  </section>
+
+  <div class="status" id="status"></div>
+  <div class="stage" id="stage">
+    <video id="v" autoplay playsinline muted></video>
+    <div class="hud"><span class="chip"><i class="dot"></i>กำลังรับภาพ</span><span><button id="fs">⛶ เต็มจอ</button> <button id="end">ตัดการเชื่อมต่อ</button></span></div>
+  </div>
+</div>
+
+<footer>ภาพส่งตรงระหว่างอุปกรณ์ (P2P) เซิร์ฟเวอร์ใช้แค่จับคู่ ไม่เห็นภาพ<br>ใช้ PeerJS Cloud เป็นตัวจับคู่ · สามารถเปลี่ยนเป็นเซิร์ฟเวอร์ของคุณเองได้</footer>
+</main>
+
+<div class="modal" id="modal"><div class="box">
+  <div class="big">📱</div>
+  <h2>มีอุปกรณ์ขอสะท้อนหน้าจอ</h2>
+  <p class="sub">อนุญาตเฉพาะเมื่อเป็น iPad ของคุณเองที่เพิ่งกรอกรหัส</p>
+  <div class="row"><button class="btn bad" id="deny">ปฏิเสธ</button><button class="btn" id="allow">อนุญาต</button></div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), PFX="mirrora-", TTL=300;
+let peer=null, call=null, stream=null, timer=null, pending=null;
+const say=(t,k)=>{const s=$("status");s.textContent=t;s.className="status show "+(k||"")};
+const genCode=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return String(a[0]%1000000).padStart(6,"0")};
+
+document.addEventListener("click",e=>{const b=e.target.closest(".btn");if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),i=document.createElement("span");
+i.className="ripple";i.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(i);setTimeout(()=>i.remove(),650)});
+
+$("seg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const m=b.dataset.m;
+$("seg").dataset.m=m;document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b));
+$("p-recv").classList.toggle("show",m==="recv");$("p-send").classList.toggle("show",m==="send");
+if(m==="recv")startReceiver();else stopReceiver()});
+
+if(typeof Peer==="undefined")say("โหลดไลบรารีจับคู่ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต",'err');
+const canShare=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
+$("sup").textContent=canShare?"":"⚠️ เบราว์เซอร์นี้ยังไม่รองรับการแชร์หน้าจอโดยตรง ลองใช้ “ใช้กล้องแทน”";
+if(!canShare)$("st").disabled=true;
+
+// ---------- receiver ----------
+function showStream(s){$("v").srcObject=s;$("stage").classList.add("live");say("เชื่อมต่อสำเร็จ 🎉","ok");$("wait").style.display="none"}
+function stopReceiver(){clearInterval(timer);if(peer&&!call){peer.destroy();peer=null}}
+function startReceiver(){
+  if(typeof Peer==="undefined"||call)return;
+  stopReceiver();const code=genCode();
+  peer=new Peer(PFX+code);
+  peer.on("open",()=>{
+    $("code").innerHTML=[...code].map(c=>`<span>${c}</span>`).join("");
+    $("wait").style.display="";$("wait").textContent="กำลังรอ iPad…";
+    const t0=Date.now();clearInterval(timer);
+    timer=setInterval(()=>{const left=1-(Date.now()-t0)/1000/TTL;$("bar").style.transform=`scaleX(${Math.max(left,0)})`;if(left<=0&&!call)startReceiver()},250);
+  });
+  peer.on("error",e=>{if(e.type==="unavailable-id"){peer.destroy();peer=null;startReceiver()}else say("ผิดพลาด: "+e.type,"err")});
+  peer.on("call",c=>{
+    if(call||pending){c.close();return}   // รับได้ทีละเครื่อง
+    pending=c;$("modal").classList.add("show");
+    c.on("close",()=>{if(pending===c){pending=null;$("modal").classList.remove("show")}});
+  });
+}
+$("allow").onclick=()=>{const c=pending;if(!c)return;$("modal").classList.remove("show");pending=null;call=c;
+  c.answer();c.on("stream",showStream);c.on("close",endAll);clearInterval(timer);$("wait").textContent="กำลังเชื่อมต่อ…";$("wait").style.display=""};
+$("deny").onclick=()=>{if(pending)pending.close();pending=null;$("modal").classList.remove("show");say("ปฏิเสธการเชื่อมต่อแล้ว")};
+$("renew").onclick=()=>{if(call)return;stopReceiver();startReceiver()};
+
+// ---------- sender ----------
+async function send(getStream){
+  const code=$("in").value.replace(/\D/g,"");
+  if(code.length!==6)return say("กรุณากรอกรหัส 6 หลัก","err");
+  try{stream=await getStream()}catch{return say("ไม่ได้รับอนุญาตให้แชร์","err")}
+  if(peer)peer.destroy();
+  peer=new Peer();
+  peer.on("error",e=>{say(e.type==="peer-unavailable"?"ไม่พบรหัสนี้ ตรวจสอบรหัสบนหน้าจอคอม":"ผิดพลาด: "+e.type,"err");endAll(true)});
+  peer.on("open",()=>{
+    say("รอคอมพิวเตอร์กดอนุญาต…");
+    call=peer.call(PFX+code,stream);
+    let ok=false;
+    call.on("stream",()=>{ok=true});
+    call.on("close",()=>{say(ok?"การเชื่อมต่อสิ้นสุดแล้ว":"คอมพิวเตอร์ปฏิเสธหรือยกเลิกการเชื่อมต่อ","err");endAll(true)});
+    setTimeout(()=>{if(!ok&&call&&call.peerConnection&&call.peerConnection.connectionState==="connected"){ok=true;say("กำลังสะท้อนหน้าจอ 🎉","ok")}},3000);
+    setTimeout(()=>{if(call)say("กำลังสะท้อนหน้าจอ 🎉 (กดหยุดแชร์ได้ที่แถบระบบ)","ok")},4500);
+  });
+  stream.getVideoTracks()[0].onended=()=>endAll();
+}
+$("st").onclick=()=>send(()=>navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:false}));
+$("cam").onclick=()=>send(()=>navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}));
+
+// ---------- common ----------
+function endAll(quiet){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  if(call){try{call.close()}catch{}call=null}
+  if(peer){peer.destroy();peer=null}
+  $("v").srcObject=null;$("stage").classList.remove("live");
+  if(quiet!==true)say("ตัดการเชื่อมต่อแล้ว");
+  if($("seg").dataset.m==="recv")setTimeout(startReceiver,400);
+}
+$("end").onclick=()=>endAll();
+$("fs").onclick=()=>{const s=$("stage");(document.fullscreenElement?document.exitFullscreen():(s.requestFullscreen||s.webkitRequestFullscreen).call(s))};
+
+startReceiver();
+})();
+</script>
+</body>
+</html>
